@@ -1,3 +1,4 @@
+import {selectRole} from './notifications.mjs';
 const PROJECT = 1818147;
 const GUILD = '1575550257654399137';
 const APP = '1576010774046834828';
@@ -46,9 +47,13 @@ export async function poll(env,fetcher=fetch){
  if(!Array.isArray(history))throw Error('Unexpected Discord history response');
  const exists=history.some(m=>m.author?.id===APP&&m.embeds?.some(e=>e.footer?.text===marker));
  if(!exists){
+  let notify=null;
+  if(snowflake(env.RELEASE_NOTIFICATION_ROLE_ID)){
+   try{const roles=await request(fetcher,`${d}/guilds/${GUILD}/roles`,discord);const channels=await request(fetcher,`${d}/guilds/${GUILD}/channels`,discord);const role=selectRole(roles,'release',channels);if(role.id===env.RELEASE_NOTIFICATION_ROLE_ID&&role.mentionable===true)notify=role.id;}catch{console.warn('Release notification role unavailable; posting without ping');}
+  }
   await request(fetcher,`${ch}/messages`,discord,'POST',{
    embeds:[{title:latest.name,url:latest.url,color:0xD4AF37,description:'A new stable Gildcrest UI release is available. Open the release page for downloads and the full changelog.',timestamp:latest.date,fields:[{name:'Download and changelog',value:`[View on CurseForge](${latest.url})`}],footer:{text:marker}}],
-   allowed_mentions:{parse:[]},nonce:`gildcrest-${latest.id}`,enforce_nonce:true
+   ...(notify?{content:`<@&${notify}>`,allowed_mentions:{parse:[],roles:[notify]}}:{allowed_mentions:{parse:[]}}),nonce:`gildcrest-${latest.id}`,enforce_nonce:true
   });
  }
  await env.RELEASE_STATE.put(KEY,JSON.stringify(latest));
