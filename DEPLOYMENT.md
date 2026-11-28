@@ -1,17 +1,30 @@
-# Community deployment and validation
+# Community deployment and release validation
 
 ## Working source
-The current community deployment uses the network-compatibility fix, with 22 registered slash commands. All 22 JavaScript source and test files in the network-fix package are tracked in this branch. Local regression gate: 11/11 suites passed. This is source synchronization, not a new Cloudflare deployment.
+Gildcrest Assistant has 22 registered slash commands. The development branch includes the Cloudflare network compatibility fixes and the corrected CurseForge changelog renderer. The last recorded local regression gate passed 12/12 suites. The deployed configuration and credentials are not stored in this repository. This documentation update does not deploy code.
 
 ## Safe deployment
-Use Node.js 22 or newer. Run `node run-tests.mjs`. Retain the existing locally configured Wrangler file, including beta role/category IDs, and retain the existing Worker secrets. The checked-in community TOML is a template with no beta IDs or secrets. Do not overwrite the live configuration with a template. Dry-run using `npx.cmd wrangler deploy --dry-run --config wrangler.community.toml`; deploy only after inspecting the target, bindings and test results. No command re-registration is required for the transport-only fixes. For fresh installs, see STARTER-SETUP.md.
+Use Node.js 22 or newer. Run `node run-tests.mjs`. Preserve the existing local Wrangler file, including release KV binding, cron schedule, beta IDs, optional notification role ID and Worker secrets. The checked-in configuration is a template, not a replacement for the live configuration. Dry-run with `npx.cmd wrangler deploy --dry-run --config wrangler.community.toml` and inspect the target and bindings before deploying. No command re-registration is needed for the current fixes.
 
-## Verification
-Confirmed during live community testing: private staff diagnostics, support ticket creation and closure with history retained, bug report forum creation and status updates, notification unsubscribe, addon minimal diagnostics, XIVL1 layout validation/sharing and beta role grant. Beta role revoke was acknowledged by the server owner in conversation, not independently observed. The live configuration and actual credentials are not part of the repository.
+## Confirmed live validation
+- Staff diagnostics and Discord network response handling.
+- Support ticket creation and closure with message history retained.
+- Bug report creation and status change.
+- Release notification unsubscribe.
+- Addon minimal diagnostics and XIVL1 layout sharing.
+- Beta role grant; the owner subsequently acknowledged successful testing.
+- CurseForge API key, KV binding and 15-minute trigger configured; first cached release confirmed (file 9856939).
+- Actual changelog retrieval and corrected bullet/heading formatting confirmed in Discord.
 
-Still required: verify subscription grant/removal and private ticket visibility/closed-ticket write restrictions with an ordinary member; verify beta-channel visibility with and without the role; configure native Discord welcome messages; obtain and configure CurseForge API access and KV storage and test actual scheduled release polling. Do not treat a successful admin test as proof of ordinary-member privacy. Release notification mentions remain opt-in. Keep automatic announcements disabled until their configuration is verified.
+## Remaining release gate
+- [ ] Verify notification subscribe and unsubscribe against an ordinary member's actual roles.
+- [ ] Verify staff and other members' private tickets are hidden from ordinary members.
+- [ ] Verify an ordinary ticket owner cannot send after closing a ticket.
+- [ ] Verify beta channels are hidden without Beta Tester, visible with it, and hidden again after revocation.
+- [ ] Confirm onboarding enabled and native welcome behavior on a new join.
+- [ ] Confirm optional release notification role configuration deployed (if enabled).
+- [ ] On the next new stable CurseForge release, verify the official release link and one announcement, with only the intended opt-in role ping if configured. Check the following poll for no duplicate. The initial baseline is intentionally silent.
 
-The source remains a development candidate pending these checks. No new version tag or public release has been published.
+Use an ordinary account for permission checks; administrators bypass channel restrictions. Never disclose tokens or API keys. Do not publish a dummy addon release merely to trigger the bot.
 
-## Subsequent release-monitor and changelog verification
-The owner configured the CurseForge API key, KV binding and 15-minute trigger. A live staff diagnostics screenshot confirmed a cached release (file 9856939), establishing that initial release retrieval and storage succeeded. The first baseline does not announce an existing release. Actual delivery of a subsequent stable release remains unverified. The initial /changelog retrieval succeeded in Discord, with formatting defects. The corrected renderer now passes all 12 local suites, but live deployment/appearance of that final patch remains unconfirmed. The four changed JavaScript files are synchronized here; use the existing local configuration with release polling, beta IDs and secrets intact. No live redeployment performed by this repository update. Privacy checks and final publication remain outstanding.
+The first community release remains a candidate pending verification. No version tag or official GitHub release has been published.
