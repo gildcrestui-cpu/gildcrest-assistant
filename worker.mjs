@@ -1,3 +1,4 @@
+import {handleLayouts} from './layouts.mjs';
 import {handleDiagnostics} from './diagnostics.mjs';
 import {handleStaff} from './staff.mjs';
 import {handleOnboarding} from './onboarding.mjs';
@@ -23,6 +24,7 @@ export default {async scheduled(event,env,ctx){if(!env.CURSEFORGE_API_KEY||!env.
  if(i.application_id!==APP_ID) return new Response('Wrong application',{status:401});
  if(i.type===1) return json({type:1});
  if(!env.GUILD_ID||i.guild_id!==env.GUILD_ID) return reply('This assistant is restricted to the official Gildcrest UI server.');
+ const layouts=handleLayouts(i,env);if(layouts)return layouts;
  const diagnostics=handleDiagnostics(i,env);if(diagnostics)return diagnostics;
  const staff=handleStaff(i,env,ctx);if(staff)return staff;
  const onboarding=handleOnboarding(i,env,ctx);if(onboarding)return onboarding;
@@ -33,7 +35,7 @@ export default {async scheduled(event,env,ctx){if(!env.CURSEFORGE_API_KEY||!env.
  const cached=['download','version','changelog'].includes(i.data?.name)?await getCached(env):null;
  const messages={
  ping:'Gildcrest Assistant is responding.',
- help:'**Gildcrest Assistant**\n/download · /version · /changelog · /install · /bug · /suggest · /support · /community · /bug-report · /ticket · /ticket-close · /notifications · /welcome · /diagnose · /beta-request · /beta-access · /staff · /bug-status (admin)',
+ help:'**Gildcrest Assistant**\n/download · /version · /changelog · /install · /bug · /suggest · /support · /community · /bug-report · /ticket · /ticket-close · /notifications · /welcome · /diagnose · /layout-check · /layout-share · /beta-request · /beta-access · /staff · /bug-status (admin)',
  download:cached?`Latest stable download: ${cached.name} — ${cached.url}`:env.CURSEFORGE_URL?`Latest official downloads: ${env.CURSEFORGE_URL}`:`See ${channel('latest-release')} for official downloads.`,
  version:cached?`Latest stable release (last synced): ${cached.name}`:env.RELEASE_VERSION?`Published release: ${env.RELEASE_VERSION}`:'Release version has not yet been configured. See #latest-release.',
  changelog:cached?`Latest release notes: ${cached.url}`:'See #changelog for published release notes.',
