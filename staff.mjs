@@ -1,5 +1,5 @@
 import {discordRequest, deferPrivate} from './discord-response.mjs';
-import {getCached} from './releases.mjs';
+import {getCached,getChangelogCached} from './releases.mjs';
 const APP='1576010774046834828',GUILD='1575550257654399137',API='https://discord.com/api/v10';
 const id=x=>typeof x==='string'&&/^\d{17,20}$/.test(x);
 const safe={parse:[]};
@@ -35,8 +35,8 @@ export async function performStaff(i,env,fetcher=fetch){
  if(i.data.name!=='staff')throw Error('Unknown command');
  const view=option(i,'view')||'overview';if(!['overview','tickets','bugs','diagnostics'].includes(view))throw Error('Invalid dashboard view');
  if(view==='diagnostics'){
-  const cached=await getCached(env),state=key=>env[key]?'configured':'not configured';
-  return '**Gildcrest diagnostics**\nBot identity: verified\nDiscord public key: '+state('DISCORD_PUBLIC_KEY')+'\nCurseForge API key: '+state('CURSEFORGE_API_KEY')+'\nRelease storage: '+state('RELEASE_STATE')+'\nRelease channel ID: '+(id(env.RELEASE_CHANNEL_ID)?'configured':'not configured')+'\nBeta role/category IDs: '+(id(env.BETA_ROLE_ID)&&id(env.BETA_CATEGORY_ID)?'configured':'not configured')+'\nCached release: '+(cached?'available (file '+cached.id+')':'unavailable')+'\nConfiguration checks only; API access and live permissions are not verified.';
+  const cached=await getCached(env),logCached=env.CHANGELOG_CHANNEL_ID?await getChangelogCached(env):null,state=key=>env[key]?'configured':'not configured';
+  return '**Gildcrest diagnostics**\nBot identity: verified\nDiscord public key: '+state('DISCORD_PUBLIC_KEY')+'\nCurseForge API key: '+state('CURSEFORGE_API_KEY')+'\nRelease storage: '+state('RELEASE_STATE')+'\nRelease channel ID: '+(id(env.RELEASE_CHANNEL_ID)?'configured':'not configured')+'\nChangelog channel ID: '+(id(env.CHANGELOG_CHANNEL_ID)?'configured':'not configured')+'\nRelease notification role ID: '+(id(env.RELEASE_NOTIFICATION_ROLE_ID)?'configured':'not configured')+'\nBeta role/category IDs: '+(id(env.BETA_ROLE_ID)&&id(env.BETA_CATEGORY_ID)?'configured':'not configured')+'\nCached release: '+(cached?'available (file '+cached.id+')':'unavailable')+'\nChangelog cursor: '+(logCached?'available (file '+logCached.id+')':env.CHANGELOG_CHANNEL_ID?'unavailable':'disabled')+'\nConfiguration checks only; API access and live permissions are not verified.';
  }
  const channels=await call('/guilds/'+GUILD+'/channels');
  const tickets=channels.filter(c=>c.guild_id===GUILD&&c.type===0&&id(c.id)&&/^gildcrest-ticket:v1:(open|closed):\d{17,20}$/.test(c.topic||''));

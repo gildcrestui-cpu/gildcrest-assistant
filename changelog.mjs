@@ -49,11 +49,11 @@ export async function fetchNotes(cached,env,fetcher=fetch){
  const result=await r.json();return htmlToNotes(result.data);
  }finally{clearTimeout(timer);}
 }
-export function formatNotes(cached,notes){
+export function formatNotes(cached,notes,maxLength=1900){
  const header='**Gildcrest UI — Release notes**\n'+safePlain(cached.name).slice(0,250)+'\n\n';
  const link='\n\nFull release: <'+cached.url+'>';
  if(!notes.trim())return header+'No changelog text was provided for this release.'+link;
- const limit=1900-header.length-link.length;
+ const limit=maxLength-header.length-link.length;
  if(notes.length<=limit)return header+notes+link;
  const notice='… More changes in the full release.';
  const budget=limit-notice.length-2;

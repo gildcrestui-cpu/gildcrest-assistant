@@ -49,3 +49,6 @@ The Discord REST and CurseForge transports use manual redirect handling and bind
 
 ## Release notes in Discord
 /download links to the latest synchronized stable CurseForge release. /changelog retrieves its actual changelog from the CurseForge file changelog API and returns a private, readable message, with semantic headings and compact bullet lists (including paragraph-wrapped HTML list items). Long changelogs end at a complete entry with a link to the full release. Unavailable notes fall back to the official release page. No additional command registration or configuration changes are required for this source patch. Run the full 12-suite regression gate before deployment.
+
+## Automatic changelog channel
+Optionally set `CHANGELOG_CHANNEL_ID` in the existing local Wrangler configuration to the numeric ID of `#changelog`. Grant the bot View Channel, Send Messages, Embed Links and Read Message History there. The scheduled poll seeds a separate cursor from the existing release cache, without reposting historical releases. Newly detected stable releases publish formatted notes without a ping, separately from announcements. The 13-suite regression gate includes migration, independent failure recovery and duplicate suppression scenarios. Live delivery remains to be verified.
