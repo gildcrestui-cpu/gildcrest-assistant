@@ -16,11 +16,20 @@ Use Node.js 22 or newer. Run `node run-tests.mjs`. Preserve the existing local W
 - CurseForge API key, KV binding and 15-minute trigger configured; first cached release confirmed (file 9856939).
 - Actual changelog retrieval and corrected bullet/heading formatting confirmed in Discord.
 
+## Regular-member security validation — passed (owner-confirmed, 2026-11-27)
+The server owner explicitly confirmed all eight regular-member checks:
+- [x] Staff-only channels are hidden.
+- [x] Other members' private tickets are hidden.
+- [x] Beta channels are hidden without Beta Tester.
+- [x] Administrator-only commands are restricted.
+- [x] Members can create their own support tickets.
+- [x] Members cannot send messages in their closed tickets.
+- [x] Notification subscriptions work correctly.
+- [x] Beta channel access is removed when the role is revoked.
+
+These are owner-reported live checks, not an independent audit. Recheck permissions after role or channel changes.
+
 ## Remaining release gate
-- [ ] Verify notification subscribe and unsubscribe against an ordinary member's actual roles.
-- [ ] Verify staff and other members' private tickets are hidden from ordinary members.
-- [ ] Verify an ordinary ticket owner cannot send after closing a ticket.
-- [ ] Verify beta channels are hidden without Beta Tester, visible with it, and hidden again after revocation.
 - [ ] Confirm onboarding enabled and native welcome behavior on a new join.
 - [ ] Confirm optional release notification role configuration deployed (if enabled).
 - [ ] On the next new stable CurseForge release, verify the official release link and one announcement, with only the intended opt-in role ping if configured. Check the following poll for no duplicate. The initial baseline is intentionally silent.
