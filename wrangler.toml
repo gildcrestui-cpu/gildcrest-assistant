@@ -1,0 +1,15 @@
+name = "gildcrest-assistant"
+main = "worker.mjs"
+compatibility_date = "2026-11-27"
+
+[vars]
+GUILD_ID = "1575550257654399137"
+CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/gildcrest-ui"
+RELEASE_VERSION = "v1.1"
+RELEASE_CHANNEL_ID = "REPLACE_WITH_LATEST_RELEASE_CHANNEL_ID"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Add a KV namespace with wrangler kv namespace create RELEASE_STATE --binding RELEASE_STATE --update-config
+# Do not deploy until the binding and channel ID are configured.
