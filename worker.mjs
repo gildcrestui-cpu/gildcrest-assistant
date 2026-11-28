@@ -1,3 +1,4 @@
+import {handleOnboarding} from './onboarding.mjs';
 import {handleNotifications} from './notifications.mjs';
 import {handleSupport} from './support.mjs';
 import {poll,getCached,PROJECT_URL} from './releases.mjs';
@@ -20,6 +21,7 @@ export default {async scheduled(event,env,ctx){if(!env.CURSEFORGE_API_KEY||!env.
  if(i.application_id!==APP_ID) return new Response('Wrong application',{status:401});
  if(i.type===1) return json({type:1});
  if(!env.GUILD_ID||i.guild_id!==env.GUILD_ID) return reply('This assistant is restricted to the official Gildcrest UI server.');
+ const onboarding=handleOnboarding(i,env,ctx);if(onboarding)return onboarding;
  const notifications=handleNotifications(i,env,ctx);if(notifications)return notifications;
  const support=handleSupport(i,env,ctx);if(support)return support;
  if(i.type!==2) return new Response('Unsupported interaction',{status:400});
@@ -27,7 +29,7 @@ export default {async scheduled(event,env,ctx){if(!env.CURSEFORGE_API_KEY||!env.
  const cached=['download','version','changelog'].includes(i.data?.name)?await getCached(env):null;
  const messages={
  ping:'Gildcrest Assistant is responding.',
- help:'**Gildcrest Assistant**\n/download · /version · /changelog · /install · /bug · /suggest · /support · /community · /bug-report · /ticket · /ticket-close · /notifications',
+ help:'**Gildcrest Assistant**\n/download · /version · /changelog · /install · /bug · /suggest · /support · /community · /bug-report · /ticket · /ticket-close · /notifications · /welcome · /beta-request · /beta-access (admin)',
  download:cached?`Latest stable download: ${cached.name} — ${cached.url}`:env.CURSEFORGE_URL?`Latest official downloads: ${env.CURSEFORGE_URL}`:`See ${channel('latest-release')} for official downloads.`,
  version:cached?`Latest stable release (last synced): ${cached.name}`:env.RELEASE_VERSION?`Published release: ${env.RELEASE_VERSION}`:'Release version has not yet been configured. See #latest-release.',
  changelog:cached?`Latest release notes: ${cached.url}`:'See #changelog for published release notes.',
