@@ -6,7 +6,7 @@ if(process.env.GUILD_ID && process.env.GUILD_ID!==guild){console.error('This pac
 const apply=process.argv.includes('--apply');
 const registerOnly=process.argv.includes('--commands-only');
 if(!token){console.error('Set DISCORD_BOT_TOKEN locally.');process.exit(1);}
-const commands={ping:'Check whether Gildcrest Assistant is responding',help:'Show available commands',download:'Find the official addon download',version:'Show the configured release version',changelog:'Find release notes',install:'Get installation instructions',bug:'Learn how to report bugs',suggest:'Learn how to request features',support:'Get technical support instructions',community:'Get the official community invite'};
+const commands={ping:'Check whether Gildcrest Assistant is responding',help:'Show available commands',download:'Find the official addon download',version:'Show the configured release version',changelog:'Find release notes',install:'Get installation instructions',bug:'Learn how to report bugs',suggest:'Learn how to request features',support:'Get technical support instructions',community:'Get the official community invite','bug-report':'Open a public bug report form',ticket:'Open a private support ticket','ticket-close':'Close the current support ticket'};
 const groups=[
  ['📌 INFORMATION','read',['welcome','rules','announcements','server-guide','frequently-asked-questions']],
  ['📦 ADDON DOWNLOADS','read',['latest-release','changelog','installation-guide','known-issues','previous-releases']],
