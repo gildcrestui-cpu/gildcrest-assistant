@@ -46,3 +46,6 @@ The existing Gildcrest UI Sharing settings export/import the XIVL1 format. Use /
 
 ## Cloudflare network compatibility
 The Discord REST and CurseForge transports use manual redirect handling and bind the fetch receiver to globalThis. Deferred private responses acknowledge the interaction before starting the API action and retry only the original response edit, never the underlying ticket creation or role mutation. Error logs contain safe HTTP statuses, numeric Discord error codes and fixed classifications instead of credentials or raw request details. These fixes are included in the deployed network-fix package. Run the full eleven-suite regression gate before future deployment. See DEPLOYMENT.md for live verification status and remaining release checks.
+
+## Release notes in Discord
+/download links to the latest synchronized stable CurseForge release. /changelog retrieves its actual changelog from the CurseForge file changelog API and returns a private, readable message, with semantic headings and compact bullet lists (including paragraph-wrapped HTML list items). Long changelogs end at a complete entry with a link to the full release. Unavailable notes fall back to the official release page. No additional command registration or configuration changes are required for this source patch. Run the full 12-suite regression gate before deployment.

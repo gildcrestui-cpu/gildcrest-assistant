@@ -1,3 +1,4 @@
+import {handleChangelog} from './changelog.mjs';
 import {handleLayouts} from './layouts.mjs';
 import {handleDiagnostics} from './diagnostics.mjs';
 import {handleStaff} from './staff.mjs';
@@ -32,13 +33,13 @@ export default {async scheduled(event,env,ctx){if(!env.CURSEFORGE_API_KEY||!env.
  const support=handleSupport(i,env,ctx);if(support)return support;
  if(i.type!==2) return new Response('Unsupported interaction',{status:400});
  const channel=(name)=>`#${name}`;
- const cached=['download','version','changelog'].includes(i.data?.name)?await getCached(env):null;
+ if(i.data?.name==='changelog')return handleChangelog(i,env,ctx);
+ const cached=['download','version'].includes(i.data?.name)?await getCached(env):null;
  const messages={
  ping:'Gildcrest Assistant is responding.',
  help:'**Gildcrest Assistant**\n/download · /version · /changelog · /install · /bug · /suggest · /support · /community · /bug-report · /ticket · /ticket-close · /notifications · /welcome · /diagnose · /layout-check · /layout-share · /beta-request · /beta-access · /staff · /bug-status (admin)',
  download:cached?`Latest stable download: ${cached.name} — ${cached.url}`:env.CURSEFORGE_URL?`Latest official downloads: ${env.CURSEFORGE_URL}`:`See ${channel('latest-release')} for official downloads.`,
  version:cached?`Latest stable release (last synced): ${cached.name}`:env.RELEASE_VERSION?`Published release: ${env.RELEASE_VERSION}`:'Release version has not yet been configured. See #latest-release.',
- changelog:cached?`Latest release notes: ${cached.url}`:'See #changelog for published release notes.',
  install:'Download the official ZIP, exit WoW Forever, extract the addon folder into Interface/AddOns, then launch the game and enable the addon. See #installation-guide for version-specific instructions. Back up your WTF folder before updating.',
  bug:'Create a post in #bug-reports. Include your addon build, affected feature, steps to reproduce, expected and actual behavior, Lua errors and screenshots. Remove personal information.',
  suggest:'Create a post in #feature-requests describing the feature and how it would help.',
