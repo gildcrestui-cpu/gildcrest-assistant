@@ -1,3 +1,4 @@
+import {discordRequest, deferPrivate} from './discord-response.mjs';
 // Community onboarding and administrator-controlled beta access.
 const APP='1576010774046834828', GUILD='1575550257654399137';
 const API='https://discord.com/api/v10', snow=x=>typeof x==='string'&&/^\d{17,20}$/.test(x);
@@ -23,8 +24,7 @@ export function selectBetaRole(env,roles,channels,grant){
  return role;
 }
 async function request(fetcher,token,path,method='GET',body){
- const r=await fetcher(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bot '+token}:{})},redirect:'error',signal:AbortSignal.timeout(8000),...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error('Discord HTTP '+r.status);return r.status===204?null:r.json();
+ return discordRequest(fetcher,token,path,method,body);
 }
 export async function changeBeta(i,env,fetcher=fetch){
  if(i.type!==2||i.data?.name!=='beta-access'||i.guild_id!==GUILD||env.GUILD_ID!==GUILD||!admin(i)||!snow(i.member?.user?.id)||!env.DISCORD_BOT_TOKEN)throw Error('Administrator authorization required');
@@ -46,7 +46,5 @@ export function handleOnboarding(i,env,ctx,fetcher=fetch){
  if(i.data?.name!=='beta-access')return null;
  if(!admin(i))return reply('Only server administrators can change beta access.');
  if(!ctx?.waitUntil||!env.DISCORD_BOT_TOKEN||typeof i.token!=='string'||!/^[A-Za-z0-9._-]+$/.test(i.token))return reply('Beta management is not configured. Contact the server owner.');
- ctx.waitUntil((async()=>{let content;try{content=await changeBeta(i,env,fetcher);}catch{content='Beta access could not be changed. Check the configured beta role, category, member and bot permissions.';}
- try{await request(fetcher,null,'/webhooks/'+APP+'/'+i.token+'/messages/@original','PATCH',{content,allowed_mentions:{parse:[]}});}catch{console.error('Could not update beta interaction response');}})());
- return Response.json({type:5,data:{flags:64}});
+ return deferPrivate(i,ctx,()=>changeBeta(i,env,fetcher),'Beta access could not be changed. Check the configured beta role, category, member and bot permissions.','onboarding',fetcher);
 }

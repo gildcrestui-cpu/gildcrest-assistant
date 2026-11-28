@@ -1,3 +1,4 @@
+import {discordRequest, deferPrivate} from './discord-response.mjs';
 // Self-service notification preferences. Never assigns staff or other privileged roles.
 const APP='1576010774046834828',GUILD='1575550257654399137';
 const API='https://discord.com/api/v10', id=x=>typeof x==='string'&&/^\d{17,20}$/.test(x);
@@ -14,9 +15,7 @@ export function selectRole(roles,key,channels=[]){
  return role;
 }
 async function request(fetcher,token,path,method='GET',body){
- const r=await fetcher(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bot '+token}:{})},redirect:'error',signal:AbortSignal.timeout(8000),...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error('Discord HTTP '+r.status);
- return r.status===204?null:r.json();
+ return discordRequest(fetcher,token,path,method,body);
 }
 export async function changePreference(i,env,fetcher=fetch){
  if(env.GUILD_ID!==GUILD||i.guild_id!==GUILD||!id(i.member?.user?.id)||!env.DISCORD_BOT_TOKEN)throw Error('Not configured');
@@ -37,7 +36,5 @@ export function handleNotifications(i,env,ctx,fetcher=fetch){
  }
  if(i.type!==3||!/^gildcrest:notify:v1:/.test(i.data?.custom_id||''))return null;
  if(!ctx?.waitUntil||!env.DISCORD_BOT_TOKEN||!id(i.member?.user?.id)||typeof i.token!=='string'||!/^[A-Za-z0-9._-]+$/.test(i.token))return reply('Preferences unavailable; contact staff.');
- ctx.waitUntil((async()=>{let content;try{content=await changePreference(i,env,fetcher);}catch{content='Could not change the preference. Ask staff to check notification roles and bot permissions.';}
- try{await request(fetcher,null,'/webhooks/'+APP+'/'+i.token+'/messages/@original','PATCH',{content,allowed_mentions:{parse:[]}});}catch{console.error('Could not update preference response');}})());
- return Response.json({type:5,data:{flags:64}});
+ return deferPrivate(i,ctx,()=>changePreference(i,env,fetcher),'Could not change the preference. Ask staff to check notification roles and bot permissions.','notifications',fetcher);
 }

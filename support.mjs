@@ -1,3 +1,4 @@
+import {discordRequest, deferPrivate} from './discord-response.mjs';
 // Discord support workflows. All requests are handled after signature/guild verification.
 const API='https://discord.com/api/v10';
 const APP='1576010774046834828', GUILD='1575550257654399137';
@@ -25,10 +26,8 @@ const ACCESS=VIEW|SEND|HISTORY|ATTACH|EMBED;
 const topic=(state,user)=>'gildcrest-ticket:v1:'+state+':'+user;
 const ownTopic=/^gildcrest-ticket:v1:(open|closed):(\d{17,20})$/;
 const staffRole=roles=>{const matches=roles.filter(r=>r.name==='Support Team'&&r.id!==GUILD&&!r.managed);if(matches.length!==1||!id(matches[0].id))throw Error('Configure exactly one Support Team role');return matches[0].id;};
-async function req(fetcher,token,path,method='GET',body,webhook=false){
- const r=await fetcher(API+path,{method,headers:{'Content-Type':'application/json',...(!webhook?{Authorization:'Bot '+token}:{})},redirect:'error',signal:AbortSignal.timeout(8000),...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error('Discord HTTP '+r.status);
- return r.status===204?null:r.json();
+async function req(fetcher,token,path,method='GET',body){
+ return discordRequest(fetcher,token,path,method,body);
 }
 export async function perform(i,env,fetcher=fetch){
  if(env.GUILD_ID!==GUILD||i.guild_id!==GUILD||!id(i.member?.user?.id)||!env.DISCORD_BOT_TOKEN)throw Error('Support not configured');
@@ -84,7 +83,5 @@ export function handleSupport(i,env,ctx,fetcher=fetch){
  const submit=i.type===5&&Object.values(forms).some(f=>f.custom_id===i.data?.custom_id);
  if(!submit&&!(i.type===2&&i.data?.name==='ticket-close'))return null;
  if(!ctx?.waitUntil||!env.DISCORD_BOT_TOKEN||!id(i.member?.user?.id)||typeof i.token!=='string'||!/^[A-Za-z0-9._-]+$/.test(i.token))return reply('Support is not available. Please contact staff.');
- ctx.waitUntil((async()=>{let content;try{content=await perform(i,env,fetcher);}catch{content='The request could not be completed. Please contact staff; if a ticket was created, use it rather than opening another.';}
- try{await req(fetcher,null,'/webhooks/'+APP+'/'+i.token+'/messages/@original','PATCH',{content,allowed_mentions:safe},true);}catch{console.error('Could not update support interaction response');}})());
- return response(5,{flags:64});
+ return deferPrivate(i,ctx,()=>perform(i,env,fetcher),'The request could not be completed. Please contact staff; if a ticket was created, use it rather than opening another.','support',fetcher);
 }

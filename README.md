@@ -1,9 +1,11 @@
 # Gildcrest Assistant
 
+**Community deployment:** use the checked-in community configuration as a template, retaining the live environment's existing variables and secrets. Release polling is disabled until separately configured. See [deployment and validation](DEPLOYMENT.md). Run the full regression gate with `node run-tests.mjs`.
+
 Official Discord bot for [Gildcrest UI](https://www.curseforge.com/wow/addons/gildcrest-ui), a World of Warcraft Forever addon. Hosted on Cloudflare Workers.
 
 ## Features
-- Ten informational slash commands, verified Discord HTTP interactions, and official-server restriction.
+- 22 slash commands, including ten original informational commands, verified Discord HTTP interactions, and official-server restriction.
 - Optional local preview/apply utility for missing Discord roles, channels and commands.
 - CurseForge Core API release metadata monitoring every 15 minutes for project 1818147. Stable releases only; first poll establishes a baseline, later polls announce new releases in the configured Discord channel. No mod file downloads or redistribution.
 - Cloudflare KV stores the last synchronized release; recent Discord history and nonces reduce duplicate announcements. Exact-once delivery is not guaranteed.
@@ -41,3 +43,6 @@ Use /diagnose to open a private Discord form. In the addon (Community Center bui
 
 ## Community layout sharing
 The existing Gildcrest UI Sharing settings export/import the XIVL1 format. Use /layout-check to validate a code privately, or /layout-share to prepare a validated, copyable code for manual posting in #share-your-layout. The allowlist matches the 26 LayoutManager entries in addon build 1.1.63; integer coordinate bounds are +/-10000 and scale bounds 50–200%. Unknown or duplicate IDs and malformed entries are rejected. No raw settings, credentials, keybindings or healing spells are included. Imports intentionally change the included layout coordinates and scales: back up your layout separately and import outside combat. Different screen sizes or addon builds may produce different results. The bot does not store or automatically publish layouts and does not connect to the game. Revalidate future registry changes before updating the allowlist. Run node layout-test.mjs alongside all seven prior suites; live Discord modal checks remain pending.
+
+## Cloudflare network compatibility
+The Discord REST and CurseForge transports use manual redirect handling and bind the fetch receiver to globalThis. Deferred private responses acknowledge the interaction before starting the API action and retry only the original response edit, never the underlying ticket creation or role mutation. Error logs contain safe HTTP statuses, numeric Discord error codes and fixed classifications instead of credentials or raw request details. These fixes are included in the deployed network-fix package. Run the full eleven-suite regression gate before future deployment. See DEPLOYMENT.md for live verification status and remaining release checks.

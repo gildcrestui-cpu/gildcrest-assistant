@@ -1,0 +1,15 @@
+# Community rollout ONLY. If you already configured release polling/KV,
+# use your existing Wrangler configuration with the new source instead.
+name = "gildcrest-assistant"
+main = "worker.mjs"
+compatibility_date = "2026-11-27"
+keep_vars = true
+
+[vars]
+GUILD_ID = "1575550257654399137"
+CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/gildcrest-ui"
+RELEASE_VERSION = "v1.1"
+RELEASE_CHANNEL_ID = "1576018580384784385"
+
+[triggers]
+crons = []

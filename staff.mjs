@@ -1,3 +1,4 @@
+import {discordRequest, deferPrivate} from './discord-response.mjs';
 import {getCached} from './releases.mjs';
 const APP='1576010774046834828',GUILD='1575550257654399137',API='https://discord.com/api/v10';
 const id=x=>typeof x==='string'&&/^\d{17,20}$/.test(x);
@@ -9,8 +10,7 @@ export const staffOptions=[{type:3,name:'view',description:'Choose a dashboard s
 export const bugOptions=[{type:3,name:'status',description:'Set the bug report status',required:true,choices:statuses.map(name=>({name,value:name}))}];
 const option=(i,name)=>i.data.options?.find(o=>o.name===name&&o.type===3)?.value;
 async function request(fetcher,token,path,method='GET',body){
- const r=await fetcher(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bot '+token}:{})},redirect:'error',signal:AbortSignal.timeout(8000),...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error('Discord HTTP '+r.status);return r.status===204?null:r.json();
+ return discordRequest(fetcher,token,path,method,body);
 }
 const forumOf=channels=>{const found=channels.filter(c=>c.guild_id===GUILD&&c.type===15&&c.name==='bug-reports'&&id(c.id));if(found.length!==1)throw Error('Configure one bug-reports forum');return found[0];};
 const links=items=>items.slice(0,15).map(c=>'<#'+c.id+'>').join('\n')+(items.length>15?'\nShowing 15 of '+items.length:'');
@@ -54,6 +54,5 @@ export function handleStaff(i,env,ctx,fetcher=fetch){
  if(i.type!==2||!['staff','bug-status'].includes(i.data?.name))return null;
  if(i.guild_id!==GUILD||env.GUILD_ID!==GUILD||!admin(i))return reply('Only server administrators can use staff management.');
  if(!ctx?.waitUntil||!env.DISCORD_BOT_TOKEN||typeof i.token!=='string'||!/^[A-Za-z0-9._-]+$/.test(i.token))return reply('Staff management is not configured.');
- ctx.waitUntil((async()=>{let content;try{content=await performStaff(i,env,fetcher);}catch{content='Staff action could not be completed or verified. Check the channel, tags, and bot permissions before retrying.';}try{await request(fetcher,null,'/webhooks/'+APP+'/'+i.token+'/messages/@original','PATCH',{content,allowed_mentions:safe});}catch{console.error('Could not update staff interaction response');}})());
- return Response.json({type:5,data:{flags:64}});
+ return deferPrivate(i,ctx,()=>performStaff(i,env,fetcher),'Staff action could not be completed or verified. Check the channel, tags, and bot permissions before retrying.','staff',fetcher);
 }

@@ -11,7 +11,7 @@ function normalize(f){
 }
 const newer=(a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.id-b.id;
 async function request(fetcher,url,headers,method='GET',body){
- const r=await fetcher(url,{method,headers:{...headers,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(10000)});
+ const r=await fetcher.call(globalThis, url,{method,headers:{...headers,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect:'manual',signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error(`${new URL(url).hostname} HTTP ${r.status}`);
  return r.json();
 }
