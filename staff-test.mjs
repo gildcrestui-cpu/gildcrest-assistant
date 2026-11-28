@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {performStaff,handleStaff} from './staff.mjs';
+const G='1575550257654399137',A='1576010774046834828',U='111111111111111111',F='222222222222222222',T='333333333333333333',S='444444444444444444',K='555555555555555555',L='666666666666666666';
+const env={GUILD_ID:G,DISCORD_BOT_TOKEN:'private-mock-key'};
+const base={type:2,guild_id:G,member:{user:{id:U},permissions:'8'},channel_id:T,token:'mock'};
+const cmd=(name,key,value)=>({...base,data:{name,options:key?[{type:3,name:key,value}]:[]}});
+const forum={id:F,guild_id:G,type:15,name:'bug-reports',available_tags:[{id:S,name:'Fixed'},{id:K,name:'Regression'},{id:L,name:'Investigating'}]};
+const thread={id:T,guild_id:G,type:11,parent_id:F,thread_metadata:{archived:false},applied_tags:[L,K]};
+const ticket={id:U,guild_id:G,type:0,topic:'gildcrest-ticket:v1:open:'+U};
+let writes=[],wrong=false,channels=[forum,ticket];
+async function fake(url,init){const p=new URL(url).pathname.replace('/api/v10','');if(p==='/users/@me')return Response.json({id:wrong?'other':A});if(p==='/guilds/'+G+'/channels')return Response.json(channels);if(p==='/guilds/'+G+'/threads/active')return Response.json({threads:[thread,{...thread,id:L,parent_id:K}]});if(p==='/channels/'+T){if(init.method==='PATCH'){const b=JSON.parse(init.body);writes.push(b);Object.assign(thread,b);}return Response.json(thread);}throw Error('Unexpected request');}
+assert.match(await performStaff(cmd('staff'),env,fake),/Open tickets: 1/);
+assert.match(await performStaff(cmd('staff','view','tickets'),env,fake),new RegExp(U));
+assert.match(await performStaff(cmd('staff','view','bugs'),env,fake),/visible to bot\)\*\*: 1/);
+const diag=await performStaff(cmd('staff','view','diagnostics'),env,fake);assert.ok(!diag.includes(env.DISCORD_BOT_TOKEN));assert.match(diag,/not verified/);
+const status=cmd('bug-status','status','Fixed');assert.match(await performStaff(status,env,fake),/updated/);assert.deepEqual(writes,[{applied_tags:[K,S]}]);
+await assert.rejects(performStaff({...status,member:{user:{id:U},permissions:'0'}},env,fake),/authorization/);
+await assert.rejects(performStaff({...status,guild_id:'other'},env,fake),/authorization/);
+await assert.rejects(performStaff(cmd('bug-status','status','Invalid'),env,fake),/Invalid/);
+thread.parent_id=K;await assert.rejects(performStaff(status,env,fake),/active bug/);thread.parent_id=F;
+thread.thread_metadata.archived=true;await assert.rejects(performStaff(status,env,fake),/active bug/);thread.thread_metadata.archived=false;
+channels=[ticket];await assert.rejects(performStaff(status,env,fake),/one bug/);channels=[forum,ticket];
+wrong=true;await assert.rejects(performStaff(status,env,fake),/Wrong bot/);wrong=false;
+assert.equal(writes.length,1);const denied=await handleStaff({...status,member:{permissions:'0'}},env,{}).json();assert.equal(denied.data.flags,64);assert.match(denied.data.content,/administrators/);
+console.log('Staff dashboard mock tests passed');

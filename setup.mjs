@@ -1,3 +1,5 @@
+import {staffOptions,bugOptions} from './staff.mjs';
+import {betaOptions} from './onboarding.mjs';
 // Node 22+. Default is read-only preview; --apply creates missing resources only.
 const APP='1576010774046834828';
 const token=process.env.DISCORD_BOT_TOKEN;
@@ -6,7 +8,7 @@ if(process.env.GUILD_ID && process.env.GUILD_ID!==guild){console.error('This pac
 const apply=process.argv.includes('--apply');
 const registerOnly=process.argv.includes('--commands-only');
 if(!token){console.error('Set DISCORD_BOT_TOKEN locally.');process.exit(1);}
-const commands={ping:'Check whether Gildcrest Assistant is responding',help:'Show available commands',download:'Find the official addon download',version:'Show the configured release version',changelog:'Find release notes',install:'Get installation instructions',bug:'Learn how to report bugs',suggest:'Learn how to request features',support:'Get technical support instructions',community:'Get the official community invite'};
+const commands={ping:'Check whether Gildcrest Assistant is responding',help:'Show available commands',download:'Find the official addon download',version:'Show the configured release version',changelog:'Find release notes',install:'Get installation instructions',bug:'Learn how to report bugs',suggest:'Learn how to request features',support:'Get technical support instructions',community:'Get the official community invite','bug-report':'Open a public bug report form',ticket:'Open a private support ticket','ticket-close':'Close the current support ticket',notifications:'Manage your notification preferences',welcome:'Get started with Gildcrest UI','beta-request':'Learn how to request beta tester access','beta-access':'Grant or revoke beta access (administrators only)',diagnose:'Review your Gildcrest minimal diagnostic export','layout-check':'Validate a Gildcrest XIVL1 layout code','layout-share':'Prepare a validated layout code for manual sharing',staff:'Open the administrator dashboard','bug-status':'Set the status of this bug report (administrators only)'};
 const groups=[
  ['📌 INFORMATION','read',['welcome','rules','announcements','server-guide','frequently-asked-questions']],
  ['📦 ADDON DOWNLOADS','read',['latest-release','changelog','installation-guide','known-issues','previous-releases']],
@@ -60,7 +62,7 @@ async function main(){
  }
  }
  const path=`/applications/${APP}/guilds/${guild}/commands`;const old=await api(path);
- for(const [name,description] of Object.entries(commands)){if(old.some(c=>c.name===name&&c.type===1)){console.log('Keep existing command:',name);continue;}console.log('Register command:',name);if(apply)await api(path,'POST',{name,description,type:1});}
+ for(const [name,description] of Object.entries(commands)){if(old.some(c=>c.name===name&&c.type===1)){console.log('Keep existing command:',name);continue;}console.log('Register command:',name);if(apply)await api(path,'POST',{name,description,type:1,...(name==='beta-access'?{default_member_permissions:'8',options:betaOptions}:name==='staff'?{default_member_permissions:'8',options:staffOptions}:name==='bug-status'?{default_member_permissions:'8',options:bugOptions}:{})});}
  console.log(apply?'Finished. Review server permissions and onboarding manually.':'Preview only. Nothing changed. Rerun with --apply to create missing items.');
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

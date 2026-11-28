@@ -1,0 +1,24 @@
+# Template only. Copy to wrangler.release.toml locally, replace KV placeholder
+# with your real existing namespace ID, and review before deploying.
+name = "gildcrest-assistant"
+main = "worker.mjs"
+compatibility_date = "2026-11-27"
+keep_vars = true
+
+[vars]
+# Optional: numeric channel ID for #changelog (must differ from release channel).
+# CHANGELOG_CHANNEL_ID = ""
+GUILD_ID = "1575550257654399137"
+CURSEFORGE_URL = "https://www.curseforge.com/wow/addons/gildcrest-ui"
+RELEASE_VERSION = "v1.1"
+RELEASE_CHANNEL_ID = "1576018580384784385"
+# BETA_ROLE_ID = "..."
+# BETA_CATEGORY_ID = "..."
+# RELEASE_NOTIFICATION_ROLE_ID = "..."
+
+[[kv_namespaces]]
+binding = "RELEASE_STATE"
+id = "REPLACE_WITH_EXISTING_OR_NEW_KV_NAMESPACE_ID"
+
+[triggers]
+crons = ["*/15 * * * *"]
