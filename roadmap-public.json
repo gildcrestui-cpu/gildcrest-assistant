@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "roadmap": "**Gildcrest UI | Upcoming Ideas**\n\nOur major development priorities, not a release schedule.\n\n**Personal Quest Archive — In development**\n• Expand account-wide learning from gameplay and validate persistent NPC, objective and quest history.\n• Improve reviewable exports of independently observed quest data.\n\n**Intelligent Quest Guidance — Planned improvements**\n• Improve Guide and Navigator accuracy using verified observations.\n• Keep QuestieDB optional and reduce reliance on embedded external coordinates.\n\n**Auction Center — In development**\n• Refine Market Watch, shopping, posting, disenchant planning and auction management.\n• Keep the workflow intuitive and consistent with Gildcrest's own design.\n\n**Copyright and source compliance — In progress**\n• Resolve outstanding licensing and provenance issues, preserve original guides and code, and improve source attribution.\n\nOnly major development changes will be announced here. Routine fixes belong in the changelog. Features are subject to testing; no release dates are promised."
+}
