@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parseDiagnostics,summarize,handleDiagnostics} from './diagnostics.mjs';
+const G='1575550257654399137',env={GUILD_ID:G};
+const raw=['Gildcrest UI | minimal diagnostics','Public version: 1.1','Build: 1.1.63','Client: 1.16.1 | build 12345 | interface 16001','HUD preset: Modern','HUB API: available','Guide API: available','Quest pins API: not detected','Navigator API: available','Layout registry API: available','No character names, chat, quest history, coordinates, credentials or saved settings included.'].join('\n');
+const parsed=parseDiagnostics(raw);
+assert.equal(parsed.build,'1.1.63');assert.equal(parsed.detected['Quest pins'],false);assert.match(summarize(parsed),/4\/5/);
+assert.match(summarize(parsed),/Not detected: Quest pins/);assert.deepEqual(parseDiagnostics(raw.replaceAll('\n','\r\n')),parsed);
+assert.match(summarize(parseDiagnostics(raw.replace('Quest pins API: not detected','Quest pins API: available'))),/does not establish/);
+assert.match(summarize(parseDiagnostics(raw.replace('Build: 1.1.63','Build: unknown'))),/metadata is unavailable/);
+for(const bad of [raw+'\nPassword: secret',raw.replace('Build: 1.1.63','Build: @everyone'),raw.replace('HUD preset: Modern','HUD preset: private-name'),raw.replace('Guide API: available','Guide API: yes'),raw.replace('Client: 1.16.1','Client: https://example.com'),raw.replace('HUB API: available\n',''),'x'.repeat(2001),null])assert.throws(()=>parseDiagnostics(bad));
+const base={guild_id:G};
+const open=await handleDiagnostics({...base,type:2,data:{name:'diagnose'}},env).json();assert.equal(open.type,9);assert.equal(open.data.components[0].component.max_length,2000);
+const send=async(value,guild_id=G)=>(await handleDiagnostics({guild_id,type:5,data:{custom_id:'gildcrest:diagnose:v1',components:[{component:{type:4,custom_id:'report',value}}]}},env).json());
+const ok=await send(raw);assert.equal(ok.data.flags,64);assert.deepEqual(ok.data.allowed_mentions,{parse:[]});assert.match(ok.data.content,/1.1.63/);
+const bad=await send(raw+'\nsecret-token');assert.match(bad.data.content,/not recognized/);assert.ok(!bad.data.content.includes('secret-token'));
+assert.match((await send(raw,'wrong')).data.content,/restricted/);assert.equal(handleDiagnostics({...base,type:2,data:{name:'ping'}},env),null);
+console.log('Diagnostics tests passed');
